@@ -1,0 +1,17 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+.next/
+.build-tmp/
+out/
+dist/
+
+# 临时与日志
+*.log
+.DS_Store
+Thumbs.db
+
+# 扣子编程本地状态
+.coze

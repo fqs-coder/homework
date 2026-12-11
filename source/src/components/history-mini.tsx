@@ -1,0 +1,34 @@
+'use client';
+
+import { useState } from 'react';
+import { Eye, Play, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { MiniBarChart } from '@/components/probability-visuals';
+import { expectedCollectionTime, expectedUniformTime, formatNumber, histogram, mean, simulateBatch, simulateCollection } from '@/lib/probability';
+
+export function HistoryMini({ id }: { id: string }) {
+  const [result, setResult] = useState<string>('');
+  const [bars, setBars] = useState<number[]>([]);
+  const [barLabels, setBarLabels] = useState<string[]>([]);
+  const [path, setPath] = useState<{ x: number; y: number }[]>([{ x: 120, y: 55 }]);
+  const [rare, setRare] = useState(0.05);
+  const [observed, setObserved] = useState<number[]>([]);
+  const uniform = [1, 1, 1, 1, 1, 1];
+  const unequal = [0.2, 0.2, 0.2, 0.2, 0.2, rare];
+
+  const reset = () => { setResult(''); setBars([]); setBarLabels([]); setPath([{ x: 120, y: 55 }]); setObserved([]); };
+  const resetButton = (show: boolean) => show ? <Button size="sm" variant="ghost" className="mini-reset" onClick={reset}><RotateCcw size={13} />重置</Button> : null;
+
+  if (id === 'demoivre') return <div className="history-mini"><div className="mini-copy"><strong>均匀集章，平均需要几次？</strong><span>每次独立、六种等概率，重复也算一次。</span></div><div className="mini-stamps">{Array.from({ length: 6 }, (_, index) => <i key={index}>{index + 1}</i>)}</div><Button size="sm" variant="outline" className="mini-btn" onClick={() => { const values = simulateBatch(uniform, 200); const max = Math.ceil(Math.max(...values) / 10) * 10; setBars(histogram(values, 12, 0, max)); setBarLabels(Array.from({ length: 12 }, (_, i) => `${Math.round((i * max) / 12)}`)); setResult(`200 次实测均值 ${formatNumber(mean(values))}，理论 ${formatNumber(expectedUniformTime(6))}。直方图右偏长尾。`); }}><Play size={14} />跑 200 次</Button>{bars.length > 0 && <MiniBarChart values={bars} labels={barLabels} color="#ef7d88" />}{result && <p className="mini-result">{result}</p>}{resetButton(Boolean(result))}</div>;
+
+  if (id === 'poisson') return <div className="history-mini"><div className="mini-copy"><strong>平均每天 2 起，每天会有几起？</strong><span>独立稀有事件计数，近似服从 Poisson(2)。</span></div>{bars.length > 0 && <MiniBarChart values={bars} labels={barLabels} color="#6699c8" />}<Button size="sm" variant="outline" className="mini-btn" onClick={() => { const counts = [0, 0, 0, 0, 0, 0]; for (let run = 0; run < 300; run += 1) { let product = Math.random(); let count = 0; while (product > Math.exp(-2) && count < 20) { count += 1; product *= Math.random(); } counts[Math.min(count, 5)] += 1; } setBars(counts); setBarLabels(['0', '1', '2', '3', '4', '5+']); setResult('300 个模拟日：柱形会自然形成右偏分布。'); }}><Play size={14} />模拟 300 天</Button>{result && <p className="mini-result">{result}</p>}{resetButton(Boolean(result))}</div>;
+
+  if (id === 'brown') return <div className="history-mini"><div className="mini-copy"><strong>让花粉再走 40 步</strong><span>每一步方向随机，轨迹本身不可提前给出。</span></div><svg className="particle-walk" viewBox="0 0 240 110"><path d="M0 55H240M120 0V110" stroke="#c9c4b8" strokeDasharray="3 5" /><polyline points={path.map((point) => `${point.x},${point.y}`).join(' ')} fill="none" stroke="#e9a23b" strokeWidth="2.5" />{path.slice(-1).map((point, index) => <circle key={index} cx={point.x} cy={point.y} r="6" fill="#ef7d88" stroke="#fff" strokeWidth="2" />)}</svg><div className="mini-btn-row"><Button size="sm" variant="outline" className="mini-btn" onClick={() => { const next = [{ x: 120, y: 55 }]; for (let step = 0; step < 40; step += 1) { const previous = next[next.length - 1]; next.push({ x: Math.max(5, Math.min(235, previous.x + (Math.random() - 0.5) * 22)), y: Math.max(5, Math.min(105, previous.y + (Math.random() - 0.5) * 22)) }); } setPath(next); }}><RotateCcw size={14} />重新游走</Button><Button size="sm" variant="ghost" className="mini-reset" onClick={() => setPath([{ x: 120, y: 55 }])}><RotateCcw size={13} />重置</Button></div></div>;
+
+  if (id === 'einstein') return <div className="history-mini"><div className="mini-copy"><strong>观测越多，估计越稳定</strong><span>用样本均方位移估计扩散尺度，观察抽样波动。</span></div><div className="prediction-compare"><span>理论尺度<strong>1.00</strong></span><span>观测估计<strong>{observed.length ? formatNumber(mean(observed), 2) : '—'}</strong></span></div><Button size="sm" variant="outline" className="mini-btn" onClick={() => { const samples = Array.from({ length: 100 }, () => { const u = Math.max(Math.random(), 1e-9); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()) ** 2; }); setObserved(samples); setBars(histogram(samples, 10, 0, 4)); setBarLabels(['0', '0.4', '0.8', '1.2', '1.6', '2', '2.4', '2.8', '3.2', '3.6']); }}><Eye size={14} />采集 100 个粒子</Button>{observed.length > 0 && <MiniBarChart values={bars} labels={barLabels} color="#63a88f" />}<p className="mini-result">再点几次，估计会变化，但通常围绕理论值波动。</p>{resetButton(observed.length > 0)}</div>;
+
+  if (id === 'feller') return <div className="history-mini"><div className="mini-copy"><strong>随机把一个点丢进时间轴</strong><span>4 个短间隔各 4 分钟，1 个长间隔 20 分钟。</span></div><div className="inspection-track"><i>4</i><i>4</i><i>4</i><i>4</i><i className="long">20</i></div><Button size="sm" variant="outline" className="mini-btn" onClick={() => { let long = 0; for (let run = 0; run < 1000; run += 1) if (Math.random() * 36 > 16) long += 1; setBars([1000 - long, long]); setBarLabels(['落在短间隔', '落在长间隔']); setResult(`落入长间隔 ${formatNumber(long / 10)}%；按长度计算的理论值为 55.6%。`); }}><Play size={14} />随机落点 1000 次</Button>{bars.length > 0 && <MiniBarChart values={bars} labels={barLabels} color="#9277b8" />}{result && <p className="mini-result">{result}</p>}{resetButton(Boolean(result))}</div>;
+
+  return <div className="history-mini"><div className="mini-copy"><strong>把最后一种奖券变稀有</strong><span>其余五种各为 0.2，最后一种概率可调，再统一归一化。</span></div><label className="control-label"><span>稀有奖券权重</span><strong>{rare.toFixed(3)}</strong></label><Slider value={[rare * 1000]} onValueChange={([value]) => setRare(value / 1000)} min={5} max={200} step={5} /><div className="nonlinear-result"><span>理论 E[T]</span><strong>{formatNumber(expectedCollectionTime(unequal))} 次</strong></div><Button size="sm" variant="outline" className="mini-btn" onClick={() => { const values = Array.from({ length: 100 }, () => simulateCollection(unequal).days); const max = Math.ceil(Math.max(...values) / 10) * 10; setBars(histogram(values, 10, 0, max)); setBarLabels(Array.from({ length: 10 }, (_, i) => `${Math.round((i * max) / 10)}`)); setResult(`100 次实测均值 ${formatNumber(mean(values))}，稀有券越少见，尾部等待越长。`); }}><Play size={14} />实测 100 次</Button>{bars.length > 0 && <MiniBarChart values={bars} labels={barLabels} color="#ee9b73" />}{result && <p className="mini-result">{result}</p>}{resetButton(Boolean(result))}</div>;
+}
