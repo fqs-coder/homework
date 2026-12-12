@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { ArrowUpRight, Brain, CheckCircle2, Play, RotateCcw, Sigma } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { expectedCollectionTime, expectedUniformTime, formatNumber, histogram, LINE_META, mean, simulateBatch } from '@/lib/probability';
+import { completionDistribution, expectedCollectionTime, expectedUniformTime, formatNumber, histogram, LINE_META, mean, simulateBatch } from '@/lib/probability';
 import { MiniBarChart } from '@/components/probability-visuals';
 
 const cards = [
   { id: 'memoryless', number: '01', title: '无记忆性', person: '费勒 · 等待时间', tag: '指数分布', definition: '已知等待已经超过 s，继续等待超过 t 的条件概率，与从头等待超过 t 相同。', formula: 'P(T > s + t | T > s) = P(T > t)', intuition: '等了 20 分钟并没有“攒下”下一分钟的运气。剩余等待仍服从原来的指数分布。', conclusion: '过去不改变剩余分布，但不代表现实公交一定如此。', verify: 'memoryless' },
-  { id: 'coupon', number: '02', title: '优惠券收集', person: '棣莫弗 / 冯·谢林 · 集券', tag: '首次集齐时间', definition: '每次按固定概率获得一种类型，研究第一次集齐所有类型所需的抽取次数 T。', formula: '均匀：E[T] = nHₙ　｜　不等：E[T] = ∫₀∞(1 − ∏ᵢ(1 − e^(−λᵢt)))dt', intuition: '均匀时瓶颈逐步从 1 种移到 n 种；不等时，稀有类型会主导长长的尾部。', conclusion: '“种类数”之外，还必须知道每种的到达概率。', verify: 'coupon' },
+  { id: 'coupon', number: '02', title: '优惠券收集', person: '棣莫弗 / 冯·谢林 · 集券', tag: '首次集齐时间', definition: '每次按固定概率获得一种类型，研究第一次集齐所有类型所需的抽取次数 T。', formula: '均匀：E[T] = nHₙ　｜　不等：E[T] = Σ∅≠S (−1)^(|S|+1) / Σᵢ∈S pᵢ', intuition: '均匀时瓶颈逐步从 1 种移到 n 种；不等时，稀有类型会主导长长的尾部。', conclusion: '“种类数”之外，还必须知道每种的到达概率。', verify: 'coupon' },
   { id: 'inspection', number: '03', title: '检查悖论', person: '费勒 · 长度偏倚', tag: '抽样方式', definition: '随机选一个间隔，与随机选一个时刻再看它落入哪个间隔，是两种不同的抽样。', formula: 'E[被检查的间隔] = E[X²] / E[X] ≥ E[X]', intuition: '长间隔占据更长时间，你更容易掉进它；因此看到的间隔会“偏长”。', conclusion: '观察者不是中性的，进入样本的方式会改变平均。', verify: 'inspection' },
   { id: 'race', number: '04', title: '独立指数竞争', person: '泊松 · 随机到达', tag: '最早到达', definition: '多个独立指数等待同时计时，最早发生者的速率是各速率之和。', formula: 'P(第 i 条最先到) = λᵢ / Σⱼλⱼ　；　Tₘᵢₙ ~ Exp(Σⱼλⱼ)', intuition: '六班车一起竞争，谁更快谁就更常赢；每天先来的那班就是一次加权抽取。', conclusion: '等车问题因此变成了不等概率抽卡问题。', verify: 'race' },
   { id: 'tail', number: '05', title: '尾概率积分', person: '冯·谢林 · 非负随机变量', tag: '期望计算', definition: '非负随机变量的期望，可以写成“尚未发生”的概率在时间上的总和。', formula: 'E[T] = ∫₀∞ P(T > t) dt', intuition: '每多等一个单位时间，就在期望里贡献一小段“还没集齐”的概率。', conclusion: '长尾不是细节，它会直接抬高平均等待。', verify: 'tail' },
@@ -51,12 +51,21 @@ export function KnowledgeCards({ lambdas }: { lambdas: number[] }) {
       const bins = histogram(days, 15, 0, maxDay);
       setBars((v) => ({ ...v, [kind]: bins }));
       setBarLabels((v) => ({ ...v, [kind]: Array.from({ length: 15 }, (_, i) => `${Math.round((i * maxDay) / 15)}` ) }));
-      setResults((r) => ({ ...r, [kind]: `200 次实测均值 ${formatNumber(mean(days))} 天；当前线路理论 ${formatNumber(expectedCollectionTime(lambdas))} 天；六线均匀时 ${formatNumber(expectedUniformTime(6))} 天。直方图右偏长尾。` }));
+      setResults((r) => ({ ...r, [kind]: `${sampleSizes.coupon ?? 200} 次实测均值 ${formatNumber(mean(days))} 天；当前线路理论 ${formatNumber(expectedCollectionTime(lambdas))} 天；六线均匀时 ${formatNumber(expectedUniformTime(6))} 天。直方图右偏长尾。` }));
     } else if (kind === 'inspection') {
-      const samples = [2, 2, 2, 2, 18];
-      setBars((v) => ({ ...v, [kind]: samples }));
+      const intervals = [2, 2, 2, 2, 18];
+      const totalLen = 26;
+      const counts = [0, 0, 0, 0, 0];
+      for (let i = 0; i < 2000; i += 1) {
+        let pos = Math.random() * totalLen;
+        for (let j = 0; j < intervals.length; j += 1) {
+          if (pos < intervals[j]) { counts[j] += 1; break; }
+          pos -= intervals[j];
+        }
+      }
+      setBars((v) => ({ ...v, [kind]: counts }));
       setBarLabels((v) => ({ ...v, [kind]: ['2 分', '2 分', '2 分', '2 分', '18 分'] }));
-      setResults((r) => ({ ...r, [kind]: `间隔平均 ${formatNumber(samples.reduce((s, x) => s + x, 0) / samples.length)}；随机时刻看到的间隔平均 ${formatNumber(samples.reduce((s, x) => s + x * x, 0) / samples.reduce((s, x) => s + x, 0))}。长间隔被选中的机会远超其数量。` }));
+      setResults((r) => ({ ...r, [kind]: `随机落点 2000 次，落在 18 分钟长间隔 ${formatNumber(counts[4] / 20)}%（长间隔只占 5 个间隔中的 1 个）。长间隔被选中的机会远超其数量。` }));
     } else if (kind === 'race') {
       const total = lambdas.reduce((s, x) => s + x, 0);
       const wins = [0, 0, 0, 0, 0, 0];
@@ -65,10 +74,16 @@ export function KnowledgeCards({ lambdas }: { lambdas: number[] }) {
       setBarLabels((v) => ({ ...v, [kind]: LINE_META.map((m) => m.name.replace('线', '')) }));
       setResults((r) => ({ ...r, [kind]: `${sampleSizes.race ?? 2000} 次竞争，海棠线胜率 ${formatNumber(wins[0] / ((sampleSizes.race ?? 2000) / 100))}%；理论 ${formatNumber(lambdas[0] / total * 100)}%。柱高 = 各线先到次数。` }));
     } else if (kind === 'tail') {
-      const values = [0.63, 0.39, 0.25, 0.16, 0.1, 0.06];
-      setBars((v) => ({ ...v, [kind]: values }));
-      setBarLabels((v) => ({ ...v, [kind]: ['t₁', 't₂', 't₃', 't₄', 't₅', 't₆'] }));
-      setResults((r) => ({ ...r, [kind]: '每个时点“尚未集齐”的高度逐渐降低；把面积累加就是期望。右尾越厚，面积越大。' }));
+      const dist = completionDistribution(lambdas, 60);
+      const times = [2, 4, 6, 8, 10, 12];
+      const tailProbs = times.map((t) => {
+        let cum = 0;
+        for (let k = 1; k <= t; k += 1) cum += dist[k] ?? 0;
+        return 1 - cum;
+      });
+      setBars((v) => ({ ...v, [kind]: tailProbs }));
+      setBarLabels((v) => ({ ...v, [kind]: times.map((t) => `t=${t}`) }));
+      setResults((r) => ({ ...r, [kind]: '每个时点“尚未集齐”的概率 P(T>t) 随 t 降低；把面积累加就是期望 E[T]。右尾越厚，面积越大。' }));
     } else {
       const T = 10;
       const sPoints = [0, 2, 4, 6, 8];

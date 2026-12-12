@@ -1,0 +1,144 @@
+/* 游戏化层：站台手账、调度员挑战、押注与时间轴 */
+
+/* ── 站台手账（悬浮 HUD） ───────────────────────────── */
+.game-hud { position: fixed; z-index: 90; right: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.game-hud-summary { display: inline-flex; align-items: center; gap: 9px; padding: 6px 13px 6px 7px; border: 1.5px solid var(--ink); border-radius: 30px; color: var(--ink); background: #fffdf8; box-shadow: 3px 3px 0 #24332f1f; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+.game-hud-summary:hover { transform: translateY(-1px); box-shadow: 4px 5px 0 #24332f26; }
+.hud-icon { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; background: var(--cream); }
+.hud-chip { color: var(--muted-ink); font-size: 11px; letter-spacing: .02em; }
+.hud-chip b { color: var(--ink); font-weight: 800; }
+.hud-streak { padding: 2px 8px; border-radius: 20px; color: #fff; background: var(--pink); font-weight: 700; }
+.game-hud-panel { display: none; width: 272px; padding: 16px 17px; border: 1.5px solid var(--ink); border-radius: 18px; background: #fffdf8; box-shadow: 4px 6px 0 #24332f1a; }
+.game-hud.is-open .game-hud-panel { display: block; animation: hud-in .22s ease both; }
+@keyframes hud-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.hud-title { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; }
+.hud-title strong { font-family: 'Noto Serif SC', serif; font-size: 15px; }
+.hud-title small { color: var(--muted-ink); font-size: 10px; }
+.hud-stamps { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; margin-bottom: 12px; }
+.hud-stamps span { display: flex; align-items: center; gap: 6px; color: #a9aea6; font-size: 11px; }
+.hud-stamps i { width: 9px; height: 9px; border: 1.5px solid #cfd2c8; border-radius: 50%; }
+.hud-stamps span.lit { color: var(--ink); font-weight: 600; }
+.hud-stamps span.lit i { border-color: var(--ink); background: var(--hud-color); }
+.hud-stats { margin: 0 0 10px; color: var(--muted-ink); font-size: 11px; line-height: 1.7; }
+.hud-bets { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.hud-bets li { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; border-radius: 8px; background: #f3f1e8; font-size: 10px; color: var(--muted-ink); }
+.hud-bets li.right { background: #e4efe6; color: #37634f; }
+.hud-bets li.wrong { background: #f7e6e5; color: #91464e; }
+.hud-bets b { font-weight: 700; }
+.hud-reset { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: 1px dashed #c3c0b4; border-radius: 9px; color: var(--muted-ink); background: transparent; font-size: 10px; cursor: pointer; }
+.hud-reset:hover { border-color: var(--ink); color: var(--ink); }
+
+/* ── 首屏押注 ───────────────────────────────────────── */
+.hero-bet { margin-top: 14px; padding: 13px 15px; border: 1.5px dashed #c8b6a6; border-radius: 16px; background: #fffaf0; }
+.bet-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; color: var(--muted-ink); font-size: 11px; }
+.bet-label strong { color: var(--ink); font-weight: 700; }
+.bet-options { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.bet-options button { display: flex; height: 34px; align-items: center; justify-content: center; border: 1.5px solid #d3cfc2; border-radius: 9px; color: #7b857f; background: #fff; font-size: 11px; font-weight: 700; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+.bet-options button:hover { transform: translateY(-1px); border-color: var(--ink); }
+.bet-options button.picked { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -3px 0 var(--bet-color); background: var(--bet-soft); }
+.bet-options button.hit { border-color: var(--green); color: #fff; background: var(--green); }
+.bet-options button.miss { border-color: #e6b3b6; color: #a25a60; background: #fbeaeb; }
+.bet-feedback { margin: 9px 0 0; color: var(--muted-ink); font-size: 11px; line-height: 1.7; }
+.bet-feedback strong { color: var(--ink); }
+
+/* ── 历史幕：年份滑轨 ───────────────────────────────── */
+.history-rail { position: relative; max-width: 980px; margin: 0 auto 26px; padding: 0 8px; }
+.rail-track { position: relative; height: 3px; border-radius: 3px; background: #ddd9cc; }
+.rail-track i { position: absolute; top: 0; left: 0; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--pink), var(--purple)); transition: width .35s ease; }
+.rail-years { display: flex; justify-content: space-between; margin-top: -9px; }
+.rail-years button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.rail-years i { display: block; width: 15px; height: 15px; border: 2px solid #cfcabb; border-radius: 50%; background: var(--paper); transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+.rail-years small { color: #a6aa9f; font-family: monospace; font-size: 10px; }
+.rail-years button:hover i { transform: scale(1.15); border-color: var(--ink); }
+.rail-years button.active i { border-color: var(--ink); background: var(--person-color, var(--pink)); transform: scale(1.2); }
+.rail-years button.active small { color: var(--ink); font-weight: 700; }
+.history-guess { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #fffaf0; border: 1px dashed #cfc7b6; }
+.history-guess > span { color: var(--muted-ink); font-size: 11px; }
+.history-guess button { padding: 6px 11px; border: 1px solid #d3cfc2; border-radius: 20px; color: #6d766f; background: #fff; font-size: 11px; cursor: pointer; }
+.history-guess button:hover { border-color: var(--ink); color: var(--ink); }
+.history-guess button.right { border-color: var(--green); color: #fff; background: var(--green); }
+.history-guess button.wrong { border-color: var(--pink); color: #fff; background: var(--pink); }
+.history-guess p { flex: 1 1 100%; margin: 2px 0 0; color: var(--muted-ink); font-size: 11px; line-height: 1.7; }
+.history-guess p strong { color: var(--ink); }
+
+/* ── 课本：先押后验 ─────────────────────────────────── */
+.knowledge-bet { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.knowledge-bet span { flex: 1 1 100%; color: var(--muted-ink); font-size: 10px; }
+.knowledge-bet button { flex: 1 1 0; padding: 7px 6px; border: 1px solid #d3cfc2; border-radius: 8px; color: #6d766f; background: #fffdf8; font-size: 10px; cursor: pointer; }
+.knowledge-bet button:hover { border-color: var(--ink); color: var(--ink); }
+.knowledge-bet button.picked { border-color: var(--ink); color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--card-color); }
+.knowledge-bet button.right { border-color: var(--green); color: #fff; background: var(--green); }
+.knowledge-bet button.wrong { border-color: var(--pink); color: #fff; background: var(--pink); }
+
+/* ── 测验连击 ───────────────────────────────────────── */
+.quiz-streak { display: inline-flex; grid-column: 1 / -1; justify-self: start; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 20px; color: #8a5a2a; background: #fbeccd; font-size: 10px; font-weight: 700; }
+
+/* ── 调度员挑战（深色实验台内） ─────────────────────── */
+.dispatch-panel { margin-top: 26px; padding: 26px 26px 22px; border: 1px solid #658087; border-radius: 22px; background: #1b3440; box-shadow: 10px 12px 0 #0a1a22; color: #eaf1ec; }
+.dispatch-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.dispatch-kicker { display: inline-flex; align-items: center; gap: 7px; color: #9fd0be; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+.dispatch-head h3 { margin: 9px 0 6px; font-family: 'Noto Serif SC', serif; font-size: 25px; }
+.dispatch-head p { margin: 0; max-width: 560px; color: #a9babd; font-size: 12px; line-height: 1.8; }
+.dispatch-tabs { display: flex; gap: 6px; }
+.dispatch-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #4d6a72; border-radius: 20px; color: #b9cdd0; background: #16303a; font-size: 11px; cursor: pointer; }
+.dispatch-tab span { display: grid; width: 16px; height: 16px; place-items: center; border-radius: 50%; background: #2b4a55; font-size: 9px; }
+.dispatch-tab.active { border-color: #9fd0be; color: #0f2530; background: #9fd0be; font-weight: 700; }
+.dispatch-tab.active span { background: #0f253026; }
+.dispatch-brief { margin: 18px 0 14px; padding: 11px 15px; border-left: 3px solid #e9a23b; border-radius: 8px; color: #cfdcda; background: #16303a; font-size: 12px; line-height: 1.8; }
+.dispatch-body { display: grid; grid-template-columns: 1.35fr .85fr; gap: 22px; }
+.dispatch-rows { display: flex; flex-direction: column; gap: 9px; }
+.dispatch-budget { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #16303a; }
+.dispatch-budget > span { color: #9db1b4; font-size: 10px; }
+.dispatch-budget > i { height: 5px; overflow: hidden; border-radius: 4px; background: #2b4a55; }
+.dispatch-budget > i b { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #63a88f, #e9a23b); transition: width .3s ease; }
+.dispatch-budget > strong { font-family: monospace; font-size: 12px; }
+.dispatch-budget > small { grid-column: 1 / -1; color: #8aa1a5; font-size: 10px; }
+.dispatch-row { display: grid; grid-template-columns: 96px 1fr 34px 44px; align-items: center; gap: 12px; padding: 7px 12px; border: 1px solid #2f4d58; border-radius: 10px; background: #17303a; }
+.dispatch-row.is-locked { border-style: dashed; opacity: .85; }
+.dispatch-name { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.dispatch-name i { width: 8px; height: 8px; border-radius: 50%; }
+.dispatch-row > strong { text-align: right; font-family: monospace; font-size: 12px; }
+.dispatch-row > small { color: #9db1b4; text-align: right; font-size: 10px; }
+.dispatch-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.dispatch-actions button { color: #dbe7e4; border-color: #4d6a72; }
+.dispatch-result { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 14px; background: #16303a; }
+.dispatch-label { color: #9db1b4; font-size: 10px; }
+.dispatch-value { font-family: 'Noto Serif SC', serif; font-size: 32px; line-height: 1.2; }
+.dispatch-value small { font-family: inherit; font-size: 13px; color: #9db1b4; }
+.dispatch-stars { display: flex; align-items: center; gap: 4px; }
+.dispatch-stars i { color: #37525c; font-size: 15px; font-style: normal; }
+.dispatch-stars i.on { color: #e9a23b; }
+.dispatch-stars b { margin-left: 6px; color: #cfdcda; font-size: 11px; font-weight: 600; }
+.dispatch-hint { margin: 0; color: #a9babd; font-size: 11px; line-height: 1.8; }
+.dispatch-hint strong { color: #9fd0be; }
+.race-board { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.race-row { display: grid; grid-template-columns: 68px 1fr 56px; align-items: center; gap: 9px; font-size: 10px; color: #9db1b4; }
+.race-row i { height: 8px; overflow: hidden; border-radius: 5px; background: #2b4a55; }
+.race-row i b { display: block; height: 100%; border-radius: 5px; transition: width .5s ease; }
+.race-row.mine i b { background: #ef7d88; }
+.race-row.even i b { background: #6699c8; }
+.race-row strong { text-align: right; font-family: monospace; font-size: 11px; color: #eaf1ec; }
+.race-verdict { margin: 6px 0 0; color: #cfdcda; font-size: 11px; line-height: 1.8; }
+.dispatch-panel .lab-primary { background: #9fd0be; color: #0f2530; }
+
+@media (width <= 1050px) {
+  .dispatch-body { grid-template-columns: 1fr; }
+}
+
+@media (width <= 800px) {
+  .game-hud { right: 12px; bottom: 12px; }
+  .hud-chip { font-size: 10px; }
+  .game-hud-panel { width: min(272px, calc(100vw - 40px)); }
+  .bet-options { grid-template-columns: repeat(3, 1fr); }
+  .dispatch-panel { padding: 20px 16px; }
+  .dispatch-tabs { width: 100%; }
+  .dispatch-tab { flex: 1 1 0; justify-content: center; font-size: 10px; }
+  .dispatch-row { grid-template-columns: 78px 1fr 30px 38px; gap: 8px; }
+  .history-rail { padding: 0 2px; }
+  .rail-years small { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-hud.is-open .game-hud-panel { animation: none; }
+  .dispatch-budget > i b, .race-row i b, .rail-track i { transition: none; }
+}

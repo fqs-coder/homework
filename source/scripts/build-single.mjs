@@ -35,6 +35,7 @@ try {
     platform: "browser",
     target: ["es2020"],
     jsx: "automatic",
+    charset: "utf8",
     tsconfig: path.join(root, "tsconfig.json"),
     alias: { "@": path.join(root, "src") },
     define: { "process.env.NODE_ENV": '"production"' },

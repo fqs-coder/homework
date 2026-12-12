@@ -38,7 +38,7 @@ export function ClosingSection({ lines, collected, onReplay }: { lines: BusLine[
     return canvas;
   };
   const download = () => {
-    try { createCanvas().toBlob((blob) => { if (!blob) return; const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = '我的概率站台实验卡.png'; link.click(); URL.revokeObjectURL(url); setShareState('分享图已生成'); }, 'image/png'); }
+    try { createCanvas().toBlob((blob) => { if (!blob) return; const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = '我的概率站台实验卡.png'; document.body.appendChild(link); link.click(); document.body.removeChild(link); window.setTimeout(() => URL.revokeObjectURL(url), 1000); setShareState('分享图已生成'); }, 'image/png'); }
     catch { setShareState('生成失败，请换用现代浏览器重试'); }
   };
   const share = async () => {

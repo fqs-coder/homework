@@ -20,7 +20,7 @@ export function TextbookSection({ lines, onLambdaChange }: { lines: BusLine[]; o
     { title: '每天哪条线获胜？', body: '独立指数竞争给出 P(i 先到) = λᵢ / Σλⱼ。线路频率不同，每天抽中它们的概率也不同。' },
     { title: '把连续到站折叠成“每天一抽”', body: '我只关心线路类别，不关心具体时刻。于是连续泊松到达，变成每天按 pᵢ 加权抽一种优惠券。' },
     { title: '写出“尚未集齐”的概率', body: '到时刻 t 还没集齐，等价于至少一种线路尚未出现。包含–排除把所有缺失组合加回来，再扣除重复计算。' },
-    { title: '对尾概率积分', body: 'E[T] = ∫₀∞P(T>t)dt。由独立指数分布可得：E[T] = ∫₀∞[1−∏ᵢ(1−e^(−λᵢt))]dt。' },
+    { title: '对尾概率求和', body: 'E[T] = Σₖ₌₀∞P(T>k)。每天独立按 pᵢ = λᵢ/Σλⱼ 抽一种线路，第 k 天仍未集齐的概率 P(T>k)，可写成各缺失线路组合的加权和。' },
     { title: '展开，得到可以手算的有限和', body: 'E[T] = Σ∅≠S⊆{1…n}(−1)^(|S|+1) / (Σᵢ∈S pᵢ)。六条线只有 63 个非空子集，页面正是用它实时计算。' },
   ];
   return <section className="textbook-section section-space" id="textbook"><div className="page-shell"><SectionHeading number="03" eyebrow="课本知识点" title={<>那些故事，<br />在课本里叫这些名字。</>} description="现在再读定义，就不会只是一串符号。每张卡都标着它从哪里来，也留了一次验证。" />

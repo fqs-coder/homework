@@ -179,7 +179,7 @@ function CentralLimitTheorem() {
           <div className="clt-xaxis"><span>{fmt(range.lo)}</span><span>μ = {fmt(n / lambda)}</span><span>{fmt(range.hi)}</span></div>
         </div>
       ) : (
-        <div className="clt-empty">拖动 N，点击「抽样 3000 次」。N=1 时是陡峭右偏，N 越大越接近钟形。</div>
+        <div className="clt-empty">拖动 N，点击「抽样 {sampleCount} 次」。N=1 时是陡峭右偏，N 越大越接近钟形。</div>
       )}
       {result && <p className="extra-result" aria-live="polite">{result}</p>}
     </article>
