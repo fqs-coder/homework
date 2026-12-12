@@ -83,7 +83,7 @@ export function seededCollectionDays(lambdas: number[], random: () => number, ma
   let days = 0;
   while (found.size < lambdas.length && days < maxDays) {
     days += 1;
-    found.add(weightedPick(lambdas, random));
+    found.add(weightedPick(lambdas, random()));
   }
   return days;
 }

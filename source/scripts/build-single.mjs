@@ -17,7 +17,8 @@ try {
     .replace(/^@import url\([^\n]*fonts\.googleapis\.cn[^\n]*\);\n/, "")
     .replace("'./scenes.css'", JSON.stringify(path.join(root, "src", "app", "scenes.css")))
     .replace("'./lab-closing.css'", JSON.stringify(path.join(root, "src", "app", "lab-closing.css")))
-    .replace("'./extra-lab.css'", JSON.stringify(path.join(root, "src", "app", "extra-lab.css")));
+    .replace("'./extra-lab.css'", JSON.stringify(path.join(root, "src", "app", "extra-lab.css")))
+    .replace("'./game.css'", JSON.stringify(path.join(root, "src", "app", "game.css")));
   await writeFile(cssInputPath, offlineCss, "utf8");
 
   execFileSync(

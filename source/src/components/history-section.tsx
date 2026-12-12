@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { Atom, BusFront, ChevronDown, Clock3, Dices, Flower2, Scale, Ticket } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { RouteRibbon, SectionHeading } from '@/components/probability-visuals';
 import { HistoryMini } from '@/components/history-mini';
+import { useGame } from '@/components/game-context';
 
 const people = [
   { id: 'demoivre', year: '1718', name: '亚伯拉罕·棣莫弗', role: '把“集齐”写成问题', color: '#ef7d88', icon: Ticket, dilemma: '如果每张小商贩赠券都以相同机会出现，一个收藏家要拿到整套，究竟该买多少次？重复越来越多，最后一次却迟迟不来。', became: '这类问题后来成为“优惠券收集问题”的经典版本：均匀情形下，期望是 nHₙ。', analogy: '六条线若同样频繁，集章平均约需 14.7 天；你已有的章越多，新章越难出现。', takeaway: '最后的空白，往往占据最长的等待。' },
@@ -14,9 +16,21 @@ const people = [
   { id: 'schelling', year: '1954', name: '赫尔曼·冯·谢林', role: '让每张奖券不再平等', color: '#ee9b73', icon: Dices, dilemma: '如果几种奖券出现的概率不同，集齐一套的等待会怎样？最常见的可以不断重复，最稀有的那张是否决定了整段收集？', became: '不等概率优惠券收集问题系统化了这一困境，期望可由包含–排除或尾概率积分计算。', analogy: '海棠线天天见，蜜桃线却难得一遇；六线集齐的日历，常被最稀有的线路拖长。', takeaway: '平均值不只看种类多少，也看机会如何分配。' },
 ];
 
+const BET_NAMES = ['棣莫弗', '费勒', '泊松'];
+
 export function HistorySection() {
-  return <section className="history-section section-space" id="history"><div className="page-shell"><SectionHeading number="02" eyebrow="历史过渡" title={<>他们当时，<br />也被什么问题卡住了？</>} description="不是六座遥不可及的雕像，而是六个具体的困惑。展开一张卡，看看问题怎样长成概念。" />
-    <div className="history-timeline"><div className="timeline-axis" /><Accordion type="single" collapsible defaultValue="demoivre" className="history-accordion">{people.map((person, index) => { const Icon = person.icon; return <AccordionItem value={person.id} className="history-card" key={person.id} style={{ '--person-color': person.color } as React.CSSProperties}><div className="timeline-dot"><Icon size={18} /></div><AccordionTrigger className="history-trigger"><div className="history-year">{person.year}</div><div className="history-title"><small>{person.role}</small><h3>{person.name}</h3></div><span className="history-open">展开故事<ChevronDown size={17} /></span></AccordionTrigger><AccordionContent className="history-content"><div className="history-story"><div><span>完整问题</span><p>{person.dilemma}</p></div><div><span>后来变成什么</span><p>{person.became}</p></div><div className="bus-analogy"><span><BusFront size={15} />回到公交</span><p>{person.analogy}</p></div></div><HistoryMini id={person.id} /><blockquote>{person.takeaway}</blockquote></AccordionContent><span className="history-index">0{index + 1}</span></AccordionItem>; })}</Accordion></div>
+  const [activePerson, setActivePerson] = useState('demoivre');
+  const [historyGuess, setHistoryGuess] = useState<number | null>(null);
+  const { placeBet, revealBet, bets } = useGame();
+  const sorted = [...people].sort((a, b) => parseInt(a.year, 10) - parseInt(b.year, 10));
+  const railWidth = ((sorted.findIndex((person) => person.id === activePerson) + 1) / sorted.length) * 100;
+  const betRecord = bets['history'];
+  const betRevealed = betRecord !== undefined && betRecord.correct !== null;
+
+  return <section className="history-section section-space" id="history"><div className="page-shell"><SectionHeading number="02" eyebrow="历史过渡" title={<>他们当时，<br />也被什么问题卡住了？</>} description="不是六座遥不可及的雕像，而是六个具体的困惑。沿时间走一遍，看问题怎样长成概念。" />
+    <div className="history-rail"><div className="rail-track"><i style={{ width: `${railWidth}%` }} /></div><div className="rail-years">{sorted.map((person) => <button key={person.id} type="button" className={activePerson === person.id ? 'active' : ''} style={{ '--person-color': person.color } as React.CSSProperties} onClick={() => setActivePerson(person.id)}><i /><small>{person.year}</small></button>)}</div></div>
+    <div className="history-guess"><span>先押一题：无记忆性主要归功于谁？</span>{BET_NAMES.map((name, optionIndex) => { const picked = historyGuess === optionIndex; const cls = picked ? (betRevealed ? (betRecord?.correct ? 'right' : 'wrong') : 'picked') : ''; return <button key={name} type="button" className={cls} onClick={() => { setHistoryGuess(optionIndex); placeBet('history', optionIndex); revealBet('history', optionIndex === 1); }}>{name}</button>; })}{betRevealed && <p>{betRecord?.correct ? '对，等待悖论与无记忆性由费勒讲清。' : '答案是费勒——他把等待悖论放进了更新理论的框架。'}</p>}</div>
+    <div className="history-timeline"><div className="timeline-axis" /><Accordion type="single" collapsible value={activePerson} onValueChange={(value) => { if (value) setActivePerson(value); }} className="history-accordion">{sorted.map((person, index) => { const Icon = person.icon; return <AccordionItem value={person.id} className="history-card" key={person.id} style={{ '--person-color': person.color } as React.CSSProperties}><div className="timeline-dot"><Icon size={18} /></div><AccordionTrigger className="history-trigger"><div className="history-year">{person.year}</div><div className="history-title"><small>{person.role}</small><h3>{person.name}</h3></div><span className="history-open">展开故事<ChevronDown size={17} /></span></AccordionTrigger><AccordionContent className="history-content"><div className="history-story"><div><span>完整问题</span><p>{person.dilemma}</p></div><div><span>后来变成什么</span><p>{person.became}</p></div><div className="bus-analogy"><span><BusFront size={15} />回到公交</span><p>{person.analogy}</p></div></div><HistoryMini id={person.id} /><blockquote>{person.takeaway}</blockquote></AccordionContent><span className="history-index">0{index + 1}</span></AccordionItem>; })}</Accordion></div>
     <div className="history-convergence"><p>六个人，六种困境。<br /><strong>他们都在研究：随机事件如何沿时间发生。</strong></p><RouteRibbon /><span>下一站，把故事翻译成课本语言。</span></div>
   </div></section>;
 }

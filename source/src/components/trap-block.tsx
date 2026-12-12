@@ -5,6 +5,7 @@ import { Check, ChevronRight, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { expectedCollectionTime, expectedUniformTime, formatNumber, histogram, mean } from '@/lib/probability';
 import { MiniBarChart } from '@/components/probability-visuals';
+import { useGame } from '@/components/game-context';
 
 type Trap = { question: string; options: string[]; answer: number; explanation: string; action: string };
 
@@ -18,6 +19,15 @@ export function TrapsBlock({ lambdas }: { lambdas: number[] }) {
   const [results, setResults] = useState<Record<number, string>>({});
   const [charts, setCharts] = useState<Record<number, number[]>>({});
   const [chartLabels, setChartLabels] = useState<Record<number, string[]>>({});
+  const { placeBet, revealBet } = useGame();
+
+  const pickTrap = (index: number, optionIndex: number) => {
+    setGuesses((value) => ({ ...value, [index]: optionIndex }));
+    if (guesses[index] === undefined) {
+      placeBet(`trap:${index}`, optionIndex);
+      revealBet(`trap:${index}`, optionIndex === traps[index].answer);
+    }
+  };
 
   const resetTrap = (index: number) => {
     setResults((r) => { const next = { ...r }; delete next[index]; return next; });
@@ -54,6 +64,6 @@ export function TrapsBlock({ lambdas }: { lambdas: number[] }) {
   return <div className="traps-block"><div className="subsection-title"><span>直觉陷阱</span><h3>先猜，再让随机性回答</h3><p>答错也没关系，困惑正是理解的入口。</p></div><div className="trap-list">{traps.map((trap, index) => {
     const guess = guesses[index];
     const hasResult = Boolean(results[index]);
-    return <article className="trap-card" key={trap.question}><div className="trap-number">0{index + 1}</div><div className="trap-content"><h4>{trap.question}</h4><div className="trap-options">{trap.options.map((option, optionIndex) => <button key={option} className={guess === optionIndex ? 'selected' : ''} onClick={() => setGuesses((value) => ({ ...value, [index]: optionIndex }))}>{option}{guess === optionIndex && (optionIndex === trap.answer ? <Check size={15} /> : <X size={15} />)}</button>)}</div>{guess !== undefined && <div className={`trap-explanation ${guess === trap.answer ? 'correct' : ''}`}><strong>{guess === trap.answer ? '直觉在线。' : '这正是常见的陷阱。'}</strong>{trap.explanation}<Button variant="outline" size="sm" onClick={() => runSimulation(index)}>{trap.action}<ChevronRight size={14} /></Button>{charts[index]?.length ? <MiniBarChart values={charts[index]} labels={chartLabels[index]} color="#63a88f" /> : null}{results[index] && <p className="trap-result" aria-live="polite">{results[index]}</p>}{hasResult && <Button variant="ghost" size="sm" className="reset-button" onClick={() => resetTrap(index)}><RotateCcw size={13} />重置本实验</Button>}</div>}</div></article>;
+    return <article className="trap-card" key={trap.question}><div className="trap-number">0{index + 1}</div><div className="trap-content"><h4>{trap.question}</h4><div className="trap-options">{trap.options.map((option, optionIndex) => <button key={option} className={guess === optionIndex ? 'selected' : ''} onClick={() => pickTrap(index, optionIndex)}>{option}{guess === optionIndex && (optionIndex === trap.answer ? <Check size={15} /> : <X size={15} />)}</button>)}</div>{guess !== undefined && <div className={`trap-explanation ${guess === trap.answer ? 'correct' : ''}`}><strong>{guess === trap.answer ? '直觉在线。' : '这正是常见的陷阱。'}</strong>{trap.explanation}<Button variant="outline" size="sm" onClick={() => runSimulation(index)}>{trap.action}<ChevronRight size={14} /></Button>{charts[index]?.length ? <MiniBarChart values={charts[index]} labels={chartLabels[index]} color="#63a88f" /> : null}{results[index] && <p className="trap-result" aria-live="polite">{results[index]}</p>}{hasResult && <Button variant="ghost" size="sm" className="reset-button" onClick={() => resetTrap(index)}><RotateCcw size={13} />重置本实验</Button>}</div>}</div></article>;
   })}</div></div>;
 }

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowDown, BusFront, RotateCcw, Sparkles } from 'lucide-react';
 import type { BusLine } from '@/lib/probability';
-import { weightedPick } from '@/lib/probability';
 
 export function BusIllustration({ color = '#ef7d88', className = '' }: { color?: string; className?: string }) {
   return <svg className={className} viewBox="0 0 240 150" role="img" aria-label="一辆圆润的公交车">
@@ -37,22 +36,23 @@ export function MiniBarChart({ values, color = '#63a88f', labels }: { values: nu
   return <div className="mini-bar-chart" aria-label="模拟结果柱状图">{values.map((value, index) => <div className="mini-bar-column" key={index}><span className="mini-bar-value">{value}</span><div className="mini-bar-track"><i style={{ height: grown ? `${Math.max(3, (value / max) * 100)}%` : '0%', backgroundColor: color }} /></div><small>{labels?.[index] ?? index}</small></div>)}</div>;
 }
 
-export function OpeningScene({ lines, onArrival, onClose }: { lines: BusLine[]; onArrival: (id: number) => void; onClose: () => void }) {
+export function OpeningScene({ lines, onClose }: { lines: BusLine[]; onClose: () => void }) {
   const [visible, setVisible] = useState(true);
   const [busVisible, setBusVisible] = useState(false);
   const [collected, setCollected] = useState(0);
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const arrivals = reduced ? [] : [900, 1900, 2900].map((delay) => window.setTimeout(() => {
-      onArrival(weightedPick(lines.map((line) => line.lambda)));
       setCollected((value) => Math.min(6, value + 1));
     }, delay));
     const busTimer = window.setTimeout(() => setBusVisible(true), reduced ? 0 : 700);
     const closeTimer = window.setTimeout(() => setVisible(false), reduced ? 300 : 4500);
-    return () => { arrivals.forEach(window.clearTimeout); window.clearTimeout(busTimer); window.clearTimeout(closeTimer); };
-  }, [lines, onArrival]);
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => { arrivals.forEach(window.clearTimeout); window.clearTimeout(busTimer); window.clearTimeout(closeTimer); window.removeEventListener('keydown', onKey); };
+  }, [lines, onClose]);
   if (!visible) return null;
-  return <div className="opening-scene" role="dialog" aria-label="开场动画：奶油站台">
+  return <div className="opening-scene" role="dialog" aria-modal="true" aria-label="开场动画：奶油站台">
     <button className="opening-skip" onClick={onClose}>跳过动画</button><div className="opening-cloud cloud-one" /><div className="opening-cloud cloud-two" />
     <div className="opening-copy"><span className="opening-overline">一座站台 · 六条线路 · 一堂概率课</span><h1>下一班，<br /><span>会是谁？</span></h1><p>有些等待，比你以为的更有结构。</p></div>
     <div className="opening-world"><div className="station-sign"><BusFront size={22} /><span>概率路</span><small>PROBABILITY RD.</small></div><div className="waiting-person"><i /><b /><span /></div><div className="probability-bubble"><span>6</span><strong>P = 0.3</strong><span>4</span></div><div className={`opening-bus ${busVisible ? 'bus-is-coming' : ''}`}><BusIllustration /></div><div className="opening-road"><span /><span /><span /><span /></div></div>

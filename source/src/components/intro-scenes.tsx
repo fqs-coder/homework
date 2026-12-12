@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, BusFront, Check, Dices, Gift, HelpCircle, RotateCcw, Sparkles, Ticket, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -8,6 +8,7 @@ import type { BusLine } from '@/lib/probability';
 import { formatNumber, weightedPick } from '@/lib/probability';
 import { BusIllustration, Confetti, ReplayOpening, RouteRibbon, SectionHeading } from '@/components/probability-visuals';
 import { TrapsBlock } from '@/components/trap-block';
+import { useGame } from '@/components/game-context';
 
 export function IntroSection({ lines, collected, onArrival, onReset, onReplayOpening }: { lines: BusLine[]; collected: Set<number>; onArrival: (id: number) => void; onReset: () => void; onReplayOpening: () => void }) {
   const [arriving, setArriving] = useState<number | null>(null);
@@ -20,13 +21,27 @@ export function IntroSection({ lines, collected, onArrival, onReset, onReplayOpe
   const [stampLine, setStampLine] = useState<number | null>(null);
   const [flipped, setFlipped] = useState<number[]>([]);
   const lambdas = useMemo(() => lines.map((line) => line.lambda), [lines]);
+  const [heroBet, setHeroBet] = useState<number | null>(null);
+  const { placeBet, revealBet, bets } = useGame();
+  const [justCompleted, setJustCompleted] = useState(false);
+  const prevSize = useRef(collected.size);
+  useEffect(() => {
+    if (collected.size === 6 && prevSize.current < 6) {
+      setJustCompleted(true);
+      const timer = window.setTimeout(() => setJustCompleted(false), 3500);
+      prevSize.current = collected.size;
+      return () => window.clearTimeout(timer);
+    }
+    prevSize.current = collected.size;
+  }, [collected.size]);
   const arrive = useCallback(() => {
     if (arriving !== null) return;
     const id = weightedPick(lambdas);
+    if (heroBet !== null) revealBet('hero', heroBet === id);
     setArriving(id);
     setLastNew(!collected.has(id));
     window.setTimeout(() => { onArrival(id); setAttempts((value) => value + 1); setArriving(null); }, 850);
-  }, [arriving, collected, lambdas, onArrival]);
+  }, [arriving, collected, lambdas, onArrival, heroBet, revealBet]);
   const visitStamp = () => { const id = weightedPick(lambdas); setStampLine(id); setStampCount((value) => value + 1); };
 
   return <>
@@ -34,9 +49,10 @@ export function IntroSection({ lines, collected, onArrival, onReset, onReplayOpe
       <div className="hero-copy"><div className="hero-badge"><span>互动科普 Vol. 01</span><i />约 15 分钟</div><h1>你以为在等车，<br />其实在<em>收集世界。</em></h1><p className="hero-lead">六条公交，来的频率各不相同。每天只坐最先到的那班，集齐六枚线路章，需要多少天？</p><div className="hero-actions"><Button className="primary-pill" onClick={arrive}><BusFront size={18} />先坐一班</Button><a className="soft-link" href="#history">先看一个故事<ArrowDown size={16} /></a></div><div className="hero-footnote"><Sparkles size={15} /><span>不用先懂公式。每一次到站，都是一次真实抽样。</span></div></div>
       <div className="hero-playground"><div className="ticket-label">今日值班的公交站</div><div className={`hero-station ${arriving !== null ? 'is-arriving' : ''}`}><div className="station-topline"><span>PROBABILITY STOP</span><span>{collected.size} / 6 COLLECTED</span></div><div className="hero-bus-wrap"><BusIllustration color={arriving === null ? '#ef7d88' : lines[arriving].color} /><div className="bus-motion-line" /></div><div className="arrival-ticket" aria-live="polite">{arriving !== null ? <><span style={{ background: lines[arriving].color }}>{String(arriving + 1).padStart(2, '0')}</span><div><small>正在进站</small><strong>{lines[arriving].name}</strong></div></> : <><span className="ticket-bus"><BusFront size={23} /></span><div><small>{attempts === 0 ? '站台有点安静' : lastNew ? '捡到一枚新章' : '今天还是熟面孔'}</small><strong>{attempts === 0 ? '要碰碰运气吗？' : `已经坐了 ${attempts} 次车`}</strong></div></>}</div><Button className="arrival-button" onClick={collected.size === 6 ? onReset : arrive} disabled={arriving !== null}>{arriving !== null ? '公交进站中…' : collected.size === 6 ? '再开一本图鉴' : attempts === 0 ? '让第一班车来' : '再等下一班'}{collected.size === 6 ? <RotateCcw size={17} /> : <ArrowRight size={17} />}</Button></div>
         <div className="stamp-book">{lines.map((line) => <div className={`stamp-item ${collected.has(line.id) ? 'is-collected' : ''}`} key={line.id} style={{ '--line-color': line.color, '--line-soft': line.soft } as React.CSSProperties}><div className="stamp-icon">{collected.has(line.id) ? <Check size={19} /> : <span>{line.id + 1}</span>}</div><span>{line.name}</span></div>)}</div>
+        <div className="hero-bet"><div className="bet-label"><span>先押一条：下一班是哪条线？</span><strong>{heroBet === null ? '还没押' : lines[heroBet].name}</strong></div><div className="bet-options">{lines.map((line) => { const picked = heroBet === line.id; const record = bets['hero']; const revealed = record !== undefined && record.correct !== null; const cls = picked ? (revealed ? (record?.correct ? 'hit' : 'miss') : 'picked') : ''; return <button key={line.id} type="button" className={cls} style={{ '--bet-color': line.color, '--bet-soft': line.soft } as React.CSSProperties} onClick={() => { setHeroBet(line.id); placeBet('hero', line.id); }}>{line.name.replace('线', '')}</button>; })}</div>{bets['hero'] && bets['hero'].correct !== null && <p className="bet-feedback">{bets['hero'].correct ? '押中了！下一班果然是这条线。' : '没押中——但它还是来了。'}</p>}</div>
         {attempts >= 5 && collected.size < 4 && <div className="collection-hint"><HelpCircle size={16} />有两条线一次也没坐到？这可能不只是运气。</div>}
       </div>
-    </div><Confetti show={collected.size === 6} /></section>
+    </div><Confetti show={justCompleted} /></section>
 
     <section className="intro-section page-shell section-space"><SectionHeading number="01" eyebrow="从等车到集卡" title={<>三个日常场景，<br />原来是同一道题。</>} description="先凭感觉玩一玩。公式会晚一点出现，但它一直在背后工作。" />
       <div className="scene-cards">

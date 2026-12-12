@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { completionDistribution, expectedCollectionTime, expectedUniformTime, formatNumber, histogram, LINE_META, mean, simulateBatch } from '@/lib/probability';
 import { MiniBarChart } from '@/components/probability-visuals';
+import { useGame } from '@/components/game-context';
 
 const cards = [
   { id: 'memoryless', number: '01', title: '无记忆性', person: '费勒 · 等待时间', tag: '指数分布', definition: '已知等待已经超过 s，继续等待超过 t 的条件概率，与从头等待超过 t 相同。', formula: 'P(T > s + t | T > s) = P(T > t)', intuition: '等了 20 分钟并没有“攒下”下一分钟的运气。剩余等待仍服从原来的指数分布。', conclusion: '过去不改变剩余分布，但不代表现实公交一定如此。', verify: 'memoryless' },
@@ -25,11 +26,24 @@ const CARD_COLORS: Record<string, { color: string; soft: string }> = {
   boundary: { color: '#ee9b73', soft: '#fff1e9' },
 };
 
+const BET_CONFIG: Record<string, { q: string; options: string[]; answer: number }> = {
+  memoryless: { q: '验证前先押：已等 10 分钟后，剩余均值会？', options: ['变长', '变短', '不变'], answer: 2 },
+  coupon: { q: '验证前先押：模拟均值会落在？', options: ['明显偏高', '明显偏低', '理论附近'], answer: 2 },
+  race: { q: '验证前先押：谁先到由什么决定？', options: ['线路频率', '纯随机', '看运气'], answer: 0 },
+};
+
 export function KnowledgeCards({ lambdas }: { lambdas: number[] }) {
   const [results, setResults] = useState<Record<string, string>>({});
   const [bars, setBars] = useState<Record<string, number[]>>({});
   const [barLabels, setBarLabels] = useState<Record<string, string[]>>({});
   const [sampleSizes, setSampleSizes] = useState<Record<string, number>>({ memoryless: 4000, coupon: 200, race: 2000 });
+  const [betGuesses, setBetGuesses] = useState<Record<string, number>>({});
+  const { placeBet, revealBet, bets } = useGame();
+
+  const pickBet = (kind: string, optionIndex: number) => {
+    setBetGuesses((v) => ({ ...v, [kind]: optionIndex }));
+    placeBet(`card:${kind}`, optionIndex);
+  };
 
   const resetCard = (kind: string) => {
     setResults((r) => { const next = { ...r }; delete next[kind]; return next; });
@@ -38,6 +52,9 @@ export function KnowledgeCards({ lambdas }: { lambdas: number[] }) {
   };
 
   const verify = (kind: string) => {
+    if (betGuesses[kind] !== undefined && BET_CONFIG[kind]) {
+      revealBet(`card:${kind}`, betGuesses[kind] === BET_CONFIG[kind].answer);
+    }
     if (kind === 'memoryless') {
       const samples = Array.from({ length: sampleSizes.memoryless ?? 4000 }, () => -Math.log(1 - Math.random()) / 0.12);
       const rest = samples.filter((x) => x > 10).map((x) => x - 10);
@@ -94,5 +111,5 @@ export function KnowledgeCards({ lambdas }: { lambdas: number[] }) {
     }
   };
 
-  return <div className="knowledge-grid">{cards.map((card) => { const hasResult = Boolean(results[card.verify]); const palette = CARD_COLORS[card.verify]; return <article className="knowledge-card" key={card.id} style={{ '--card-color': palette.color, '--card-soft': palette.soft } as React.CSSProperties}><div className="knowledge-top"><span>{card.number}</span><small>{card.tag}</small></div><h3>{card.title}</h3><a className="person-link" href="#history">{card.person}<ArrowUpRight size={13} /></a><div className="definition"><strong>定义</strong><p>{card.definition}</p></div><div className="formula"><Sigma size={16} /><code>{card.formula}</code></div><div className="bus-intuition"><strong>公交直觉</strong><p>{card.intuition}</p></div>{['memoryless', 'coupon', 'race'].includes(card.verify) && <div className="knowledge-sample-size"><span>模拟次数</span><Slider value={[sampleSizes[card.verify] ?? 200]} onValueChange={([value]) => setSampleSizes((s) => ({ ...s, [card.verify]: value }))} min={100} max={5000} step={100} /><strong>{sampleSizes[card.verify] ?? 200}</strong></div>}<Button variant="outline" size="sm" className="verify-button" onClick={() => verify(card.verify)}><Play size={14} />跑一次迷你验证</Button>{bars[card.verify]?.length ? <MiniBarChart values={bars[card.verify]} labels={barLabels[card.verify]} color="#63a88f" /> : null}{results[card.verify] && <p className="knowledge-result" aria-live="polite">{results[card.verify]}</p>}{hasResult && <Button variant="ghost" size="sm" className="reset-button" onClick={() => resetCard(card.verify)}><RotateCcw size={13} />重置本卡</Button>}<div className="knowledge-conclusion">{card.verify === 'memoryless' ? <Brain size={16} /> : <CheckCircle2 size={16} />}<span>{card.conclusion}</span></div></article>; })}</div>;
+  return <div className="knowledge-grid">{cards.map((card) => { const hasResult = Boolean(results[card.verify]); const palette = CARD_COLORS[card.verify]; return <article className="knowledge-card" key={card.id} style={{ '--card-color': palette.color, '--card-soft': palette.soft } as React.CSSProperties}><div className="knowledge-top"><span>{card.number}</span><small>{card.tag}</small></div><h3>{card.title}</h3><a className="person-link" href="#history">{card.person}<ArrowUpRight size={13} /></a><div className="definition"><strong>定义</strong><p>{card.definition}</p></div><div className="formula"><Sigma size={16} /><code>{card.formula}</code></div><div className="bus-intuition"><strong>公交直觉</strong><p>{card.intuition}</p></div>{['memoryless', 'coupon', 'race'].includes(card.verify) && <div className="knowledge-sample-size"><span>模拟次数</span><Slider value={[sampleSizes[card.verify] ?? 200]} onValueChange={([value]) => setSampleSizes((s) => ({ ...s, [card.verify]: value }))} min={100} max={5000} step={100} /><strong>{sampleSizes[card.verify] ?? 200}</strong></div>}{BET_CONFIG[card.verify] && <div className="knowledge-bet"><span>{BET_CONFIG[card.verify].q}</span>{BET_CONFIG[card.verify].options.map((option, optionIndex) => { const picked = betGuesses[card.verify] === optionIndex; const record = bets[`card:${card.verify}`]; const revealed = record !== undefined && record.correct !== null; const cls = picked ? (revealed ? (record?.correct ? 'right' : 'wrong') : 'picked') : ''; return <button key={option} type="button" className={cls} onClick={() => pickBet(card.verify, optionIndex)}>{option}</button>; })}</div>}<Button variant="outline" size="sm" className="verify-button" onClick={() => verify(card.verify)}><Play size={14} />跑一次迷你验证</Button>{bars[card.verify]?.length ? <MiniBarChart values={bars[card.verify]} labels={barLabels[card.verify]} color="#63a88f" /> : null}{results[card.verify] && <p className="knowledge-result" aria-live="polite">{results[card.verify]}</p>}{hasResult && <Button variant="ghost" size="sm" className="reset-button" onClick={() => resetCard(card.verify)}><RotateCcw size={13} />重置本卡</Button>}<div className="knowledge-conclusion">{card.verify === 'memoryless' ? <Brain size={16} /> : <CheckCircle2 size={16} />}<span>{card.conclusion}</span></div></article>; })}</div>;
 }

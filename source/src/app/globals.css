@@ -4,6 +4,7 @@
 @import './scenes.css';
 @import './lab-closing.css';
 @import './extra-lab.css';
+@import './game.css';
 
 @custom-variant dark (&:is(.dark *));
 
