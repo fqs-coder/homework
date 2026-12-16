@@ -1,0 +1,81 @@
+/* Button interaction layer: hover float, press/sink, release bounce, gaze, ripple.
+   Only transform and opacity are transitioned. */
+button[data-btn-fx] {
+  transform: translateY(0);
+  transition: transform .16s ease-out, opacity .16s ease-out;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button[data-btn-fx]:not(:disabled):hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 7px 10px rgba(36, 51, 47, .18));
+}
+
+button[data-btn-fx][data-btn-pressing]:not(:disabled) {
+  transform: translateY(0) scale(.97);
+  transition: transform .12s ease-out, opacity .12s ease-out;
+}
+
+button[data-btn-fx][data-btn-releasing] {
+  transition: transform .32s cubic-bezier(.34, 1.56, .64, 1), opacity .32s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* The button's leading icon acts as its little "character": it leans toward the
+   pointer by up to 2deg, and sinks 1px while the button charges up on press. */
+button[data-btn-fx] > svg:first-child {
+  transform: translateY(0) rotate(calc(var(--gaze, 0) * 2deg));
+  transition: transform .16s ease-out;
+  will-change: transform;
+}
+
+button[data-btn-fx][data-btn-pressing]:not(:disabled) > svg:first-child {
+  transform: translateY(1px) rotate(calc(var(--gaze, 0) * 2deg));
+  transition: transform .12s ease-out;
+}
+
+button[data-btn-fx][data-btn-releasing] > svg:first-child {
+  transition: transform .32s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* Ripple glow lives in a short-lived fixed overlay so it can't disturb React's DOM. */
+.btn-ripple-layer {
+  position: fixed;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.btn-ripple-layer > i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: .35;
+  animation: btn-ripple 320ms ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes btn-ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: .35;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(var(--ripple-scale, 12));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[data-btn-fx],
+  button[data-btn-fx] > svg:first-child {
+    transform: none !important;
+  }
+  .btn-ripple-layer > i {
+    animation: none;
+    opacity: 0;
+  }
+}

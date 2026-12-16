@@ -18,7 +18,8 @@ try {
     .replace("'./scenes.css'", JSON.stringify(path.join(root, "src", "app", "scenes.css")))
     .replace("'./lab-closing.css'", JSON.stringify(path.join(root, "src", "app", "lab-closing.css")))
     .replace("'./extra-lab.css'", JSON.stringify(path.join(root, "src", "app", "extra-lab.css")))
-    .replace("'./game.css'", JSON.stringify(path.join(root, "src", "app", "game.css")));
+    .replace("'./game.css'", JSON.stringify(path.join(root, "src", "app", "game.css")))
+    .replace("'./button-fx.css'", JSON.stringify(path.join(root, "src", "app", "button-fx.css")));
   await writeFile(cssInputPath, offlineCss, "utf8");
 
   execFileSync(

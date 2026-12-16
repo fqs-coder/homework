@@ -12,6 +12,7 @@ import { ExtendedLab } from '@/components/extended-lab';
 import { ClosingSection } from '@/components/closing-section';
 import { GameProvider, useGame } from '@/components/game-context';
 import { GameHud } from '@/components/game-hud';
+import { ButtonEffects } from '@/components/button-effects';
 
 const chapters = [
   { id: 'play', label: '先玩', number: '01' },
@@ -53,5 +54,6 @@ function ProbabilitySite() {
     <header className="site-header"><div className="header-inner"><a className="site-logo" href="#play"><span><BusFront size={21} /></span><div><strong>下一站，概率</strong><small>THE NEXT BUS</small></div></a><nav className={menuOpen ? 'open' : ''} aria-label="章节导航">{chapters.map((chapter) => <a key={chapter.id} href={`#${chapter.id}`} className={active === chapter.id ? 'active' : ''} onClick={() => setMenuOpen(false)}><span>{chapter.number}</span>{chapter.label}</a>)}</nav><a className="header-lab-link" href="#lab">去做实验<span>↗</span></a><button className="mobile-menu" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen} aria-label={menuOpen ? '关闭章节导航' : '打开章节导航'}>{menuOpen ? <X /> : <Menu />}</button></div><div className="read-progress"><i style={{ width: `${progress}%` }} /></div></header>
     <main><IntroSection lines={lines} collected={stamps} onArrival={onArrival} onReset={onReset} onReplayOpening={replay} /><HistorySection /><TextbookSection lines={lines} onLambdaChange={onLambdaChange} /><LabSection lines={lines} collected={stamps} onLambdaChange={onLambdaChange} onArrival={onArrival} onReset={onReset} /><ExtendedLab /><ClosingSection lines={lines} collected={stamps} onReplay={replay} /></main>
     <GameHud />
+    <ButtonEffects />
   </div>;
 }

@@ -5,6 +5,7 @@
 @import './lab-closing.css';
 @import './extra-lab.css';
 @import './game.css';
+@import './button-fx.css';
 
 @custom-variant dark (&:is(.dark *));
 
