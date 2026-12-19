@@ -53,6 +53,7 @@ export function TrapsBlock({ lambdas }: { lambdas: number[] }) {
     } else {
       const total = 300;
       let long = 0;
+      // eslint-disable-next-line react-hooks/purity -- sampling runs in the click handler, never during render
       for (let i = 0; i < total; i += 1) if (Math.random() * 26 >= 8) long += 1;
       const short = total - long;
       setCharts((c) => ({ ...c, [index]: [short, long] }));

@@ -13,7 +13,7 @@
 
 /* Responsive */
 @media (width <= 1050px) {
-  .hero-grid { grid-template-columns: 1fr 1fr; gap: 25px; }.hero-copy h1 { font-size: 46px; }.hero-playground { padding: 20px 5px; }.scene-cards { gap: 12px; }.scene-card { padding: 20px; }.console-grid { grid-template-columns: 290px 1fr; }.control-panel { padding: 14px; }.experiment-panel { padding: 18px; }.batch-heading { flex-direction: column; }.share-layout { gap: 35px; }.history-timeline { max-width: 850px; }
+  .hero-grid { grid-template-columns: 1fr 1fr; gap: 25px; }.hero-copy h1 { font-size: 46px; }.hero-playground { padding: 20px 5px; }.scene-cards { gap: 12px; }.scene-card { padding: 20px; }.console-grid { grid-template-columns: 290px 1fr; }.control-panel { padding: 14px; }.experiment-panel { padding: 18px; }.batch-heading { flex-direction: column; }.share-layout { gap: 35px; }.history-timeline { max-width: 850px; }.derivation-layout { grid-template-columns: 1fr; }.live-formula-card { margin-top: 24px; }
 }
 
 @media (width <= 800px) {
@@ -24,7 +24,27 @@
   .page-shell { width: calc(100% - 28px); }.header-inner { width: calc(100% - 24px); }.site-logo strong { font-size: 15px; }.site-header nav { padding-inline: 12px; }.site-header nav a { flex-direction: column; gap: 1px; font-size: 11px; }.hero-copy h1 { font-size: 39px; }.hero-lead { font-size: 14px; }.hero-actions { flex-direction: column; gap: 12px; }.hero-playground { padding-inline: 0; }.hero-station { padding: 18px; }.hero-bus-wrap { width: 230px; }.stamp-book { gap: 3px; }.stamp-icon { width: 36px; height: 36px; }.stamp-item { font-size: 8px; }.section-heading h2 { font-size: 34px; }.section-heading { margin-bottom: 38px; }.same-structure-note { padding: 15px; gap: 8px; }.same-structure-note p { font-size: 11px; }.same-structure-note > span { display: none; }.trap-card { grid-template-columns: 38px 1fr; }.trap-options { flex-direction: column; }.trap-options button { justify-content: space-between; }.chapter-bridge p { font-size: 16px; text-align: center; }.history-card { margin-left: 40px; }.history-trigger { padding: 18px 14px; grid-template-columns: 1fr; gap: 5px; }.timeline-axis { left: 3px; }.timeline-dot { right: calc(100% + 7px); width: 25px; height: 25px; }.timeline-dot svg { width: 13px; }.history-content { padding-inline: 15px; }.history-story { grid-template-columns: 1fr; }.history-story .bus-analogy { grid-column: auto; }.derivation-panel { padding: 20px 15px; }.big-formula { font-size: 15px; }.lambda-row { grid-template-columns: 50px 1fr 31px; }.lambda-row > small { display: none; }.boundary-row { grid-template-columns: 1fr; }.boundary-row span { border-right: 0; border-bottom: 1px solid #e2e3dc; }.boundary-head { display: none; }.next-chapter-link { padding: 20px; }.next-chapter-link > strong { font-size: 14px; }.experiment-panel { padding: 14px; }.lab-stamps { gap: 4px; }.lab-stamps button i { width: 37px; height: 37px; }.console-topbar > div:last-child { display: none; }.console-bottom .panel-title { align-items: flex-start; }.rare-summary { flex-wrap: wrap; }.rare-summary > b { width: 100%; margin: 8px 0 0; }.memoryless-bars > div { grid-template-columns: 80px 1fr; }.memoryless-bars strong { grid-column: 2; }.chart-legend { flex-wrap: wrap; }.chart-legend small { width: 100%; margin: 0; }.lab-next { align-items: flex-start; font-size: 10px; line-height: 1.7; }.share-quote-card { padding: 30px 24px; }.share-quote-card blockquote { font-size: 29px; }.share-actions h3 { font-size: 27px; }.quiz-item [data-slot='accordion-trigger'] { gap: 8px; }.quiz-item [data-slot='accordion-trigger'] > strong { font-size: 11px; line-height: 1.6; }.footer-grid { grid-template-columns: 1fr; gap: 15px; }.footer-grid > div:last-child { grid-column: auto; }.footer-bottom { align-items: flex-start; flex-direction: column; gap: 15px; }.final-statement p { font-size: 24px; }.opening-copy h1 { font-size: 58px; }.opening-copy p { font-size: 13px; }.opening-world { right: -25%; bottom: 18%; width: 135%; transform: scale(.85); }.opening-bottom { left: 6%; justify-content: flex-end; }.opening-bottom > span { display: none; }.opening-skip { top: 18px; right: 18px; }
 }
 
+.share-card-overlay { position: fixed; z-index: 120; inset: 0; display: grid; padding: 22px; place-items: center; background: rgba(18, 31, 27, .72); }
+.share-card-modal { width: min(1200px, 100%); max-height: calc(100vh - 44px); padding: 16px; overflow: auto; border: 1.5px solid var(--ink); border-radius: 20px; background: #fff9ef; box-shadow: 10px 12px 0 rgba(9, 22, 18, .35); }
+.share-card-modal-head { display: flex; margin-bottom: 12px; align-items: center; justify-content: space-between; gap: 14px; }
+.share-card-modal-head > div { display: flex; flex-direction: column; gap: 3px; }
+.share-card-modal-head span { color: #3a7761; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+.share-card-modal-head h3 { margin: 0; color: var(--ink); font-family: 'Noto Serif SC', serif; font-size: 20px; }
+.share-card-close { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; color: var(--ink); background: #fffaf0; cursor: pointer; transition: transform .18s ease, background-color .18s ease; }
+.share-card-close:hover { background: #f1eadc; transform: rotate(4deg); }
+.share-card-close:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.share-card-modal img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 18px rgba(36, 51, 47, .14); }
+
+@media (width <= 520px) {
+  .share-card-overlay { padding: 10px; }
+  .share-card-modal { padding: 10px; border-radius: 14px; }
+  .share-card-modal-head h3 { font-size: 17px; }
+  .share-card-modal-head span { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .share-card-close { transition: none; }
+  .share-card-close:hover { transform: none; }
 }

@@ -25,15 +25,43 @@ export function SectionHeading({ number, eyebrow, title, description, align = 'l
   return <div className={`section-heading ${align === 'center' ? 'center-heading' : ''}`}><div className="section-kicker"><span>{number}</span>{eyebrow}</div><h2>{title}</h2><p>{description}</p></div>;
 }
 
-export function MiniBarChart({ values, color = '#63a88f', labels }: { values: number[]; color?: string; labels?: string[] }) {
-  const max = Math.max(...values, 1);
-  const [grown, setGrown] = useState(false);
+export function MiniBarChart({ values, color = '#63a88f', labels, xLabel = '分组', valueLabel = '次数' }: { values: number[]; color?: string; labels?: string[]; xLabel?: string; valueLabel?: string }) {
+  const max = Math.max(...values, 0);
+  const scaleMax = Math.max(max, 1e-9);
+  const [runId, setRunId] = useState(0);
   useEffect(() => {
-    setGrown(false);
-    const id = window.requestAnimationFrame(() => setGrown(true));
-    return () => window.cancelAnimationFrame(id);
+    setRunId((value) => value + 1);
   }, [values]);
-  return <div className="mini-bar-chart" aria-label="模拟结果柱状图">{values.map((value, index) => <div className="mini-bar-column" key={index}><span className="mini-bar-value">{value}</span><div className="mini-bar-track"><i style={{ height: grown ? `${Math.max(3, (value / max) * 100)}%` : '0%', backgroundColor: color }} /></div><small>{labels?.[index] ?? index}</small></div>)}</div>;
+  const maxLabel = Number.isInteger(max) ? String(max) : max.toFixed(2);
+  const summary = `模拟结果柱状图：共 ${values.length} 组，最大 ${maxLabel}`;
+  const showEveryOther = values.length > 12;
+  return (
+    <div className="mini-bar-chart" role="img" aria-label={summary} title={summary}>
+      <div className="chart" key={runId}>
+        {values.map((value, index) => (
+          <div className="col" key={index}>
+            <span className="v">{value}</span>
+            <span className="bar-area">
+              <b
+                className="bar"
+                title={`${labels?.[index] ?? index}：${value} ${valueLabel}`}
+                style={{ height: `${Math.max(2, (value / scaleMax) * 100)}%`, backgroundColor: color, animationDelay: `${index * 40}ms` }}
+              />
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="x-labels">
+        {values.map((_, index) => (
+          <span key={index}>{showEveryOther && index % 2 === 1 ? '' : (labels?.[index] ?? index)}</span>
+        ))}
+      </div>
+      <div className="chart-cap">
+        <span>横轴：{xLabel}</span>
+        <span>柱高 = {valueLabel} · 最大 {maxLabel}</span>
+      </div>
+    </div>
+  );
 }
 
 export function OpeningScene({ lines, onClose }: { lines: BusLine[]; onClose: () => void }) {

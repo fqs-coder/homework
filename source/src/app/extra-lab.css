@@ -40,7 +40,7 @@
 .clt-bars { display: flex; height: 175px; align-items: flex-end; gap: 1px; border-bottom: 1px solid #668088; border-left: 1px solid #668088; }
 .clt-bin { display: flex; height: 100%; flex: 1; align-items: flex-end; }
 .clt-bin i { width: 100%; min-height: 1px; background: #6699c890; transition: height .55s cubic-bezier(.22, 1, .36, 1); }
-.clt-curve { position: absolute; inset: 0 0 30px 0; width: 100%; height: 175px; }
+.clt-curve { position: absolute; inset: 0 0 30px; width: 100%; height: 175px; }
 .clt-curve polyline { fill: none; stroke: #ffd66b; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .clt-legend { display: flex; margin-top: 10px; gap: 14px; color: #9db1b4; font-size: 9px; }
 .clt-legend span { display: flex; align-items: center; gap: 5px; }

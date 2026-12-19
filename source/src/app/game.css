@@ -10,6 +10,7 @@
 .hud-streak { padding: 2px 8px; border-radius: 20px; color: #fff; background: var(--pink); font-weight: 700; }
 .game-hud-panel { display: none; width: 272px; padding: 16px 17px; border: 1.5px solid var(--ink); border-radius: 18px; background: #fffdf8; box-shadow: 4px 6px 0 #24332f1a; }
 .game-hud.is-open .game-hud-panel { display: block; animation: hud-in .22s ease both; }
+
 @keyframes hud-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .hud-title { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; }
 .hud-title strong { font-family: 'Noto Serif SC', serif; font-size: 15px; }
@@ -61,14 +62,35 @@
 .history-guess p { flex: 1 1 100%; margin: 2px 0 0; color: var(--muted-ink); font-size: 11px; line-height: 1.7; }
 .history-guess p strong { color: var(--ink); }
 
-/* ── 课本：先押后验 ─────────────────────────────────── */
-.knowledge-bet { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-.knowledge-bet span { flex: 1 1 100%; color: var(--muted-ink); font-size: 10px; }
-.knowledge-bet button { flex: 1 1 0; padding: 7px 6px; border: 1px solid #d3cfc2; border-radius: 8px; color: #6d766f; background: #fffdf8; font-size: 10px; cursor: pointer; }
-.knowledge-bet button:hover { border-color: var(--ink); color: var(--ink); }
-.knowledge-bet button.picked { border-color: var(--ink); color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--card-color); }
-.knowledge-bet button.right { border-color: var(--green); color: #fff; background: var(--green); }
-.knowledge-bet button.wrong { border-color: var(--pink); color: #fff; background: var(--pink); }
+/* ── 课本：先押后验（票根投注区） ─────────────────────── */
+.knowledge-bet { margin-top: 20px; }
+.knowledge-sample-size + .knowledge-bet { margin-top: 0; }
+.knowledge-bet-label { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--muted-ink); font-size: 11px; line-height: 1.6; }
+.knowledge-bet-label::before { display: grid; width: 16px; height: 16px; flex: 0 0 16px; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--card-color) 45%, var(--ink)); color: #fff9ef; content: '?'; font: 800 10px/1 ui-monospace, monospace; }
+.knowledge-bet-tickets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.knowledge-card .knowledge-bet .knowledge-ticket { position: relative; display: flex; min-height: 46px; padding: 8px 10px; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid #d6d1c2; border-radius: 12px; color: #5f6963; background: #fffdf8; font-size: 12px; line-height: 1.35; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background-color .16s ease; }
+.knowledge-card .knowledge-bet .knowledge-ticket:hover { transform: translateY(-2px); border-color: var(--ink); color: var(--ink); box-shadow: 3px 3px 0 rgba(36, 51, 47, .14); }
+.knowledge-card .knowledge-bet .knowledge-ticket:active { transform: translateY(0); box-shadow: none; }
+.knowledge-ticket-key { display: grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; border: 1px solid currentColor; border-radius: 50%; font: 700 9px/1 ui-monospace, monospace; }
+.knowledge-ticket-text { min-width: 0; text-align: center; }
+.knowledge-card .knowledge-bet .knowledge-ticket.picked { border: 2px solid var(--card-color); color: var(--ink); background: var(--card-soft); font-weight: 700; }
+.knowledge-card .knowledge-bet .knowledge-ticket.right { border: 2px solid var(--green); color: #1f5a45; background: #dcefe4; font-weight: 700; }
+.knowledge-card .knowledge-bet .knowledge-ticket.wrong { border: 2px solid var(--pink); color: #8c3b43; background: #f9e3e4; font-weight: 700; }
+.knowledge-card .knowledge-bet .knowledge-ticket.reveal-correct { border: 1.5px dashed var(--green); color: #1f5a45; }
+.knowledge-ticket-mark { display: grid; width: 17px; height: 17px; flex: 0 0 17px; place-items: center; border-radius: 50%; color: #fff9ef; font-size: 10px; font-weight: 800; }
+.knowledge-ticket-mark.is-right { background: #1f5a45; }
+.knowledge-ticket-mark.is-wrong { background: #8c3b43; }
+.knowledge-ticket-stamp { position: absolute; top: -10px; right: -7px; display: grid; width: 30px; height: 30px; place-items: center; border: 2px solid var(--card-color); border-radius: 50%; color: color-mix(in srgb, var(--card-color) 40%, var(--ink)); background: #fffdf8; font-family: 'Noto Serif SC', 'Songti SC', serif; font-size: 12px; font-weight: 900; transform: rotate(-10deg); box-shadow: 0 1px 0 rgba(36, 51, 47, .08); }
+.knowledge-ticket-stamp::before { position: absolute; inset: 3px; border: 1px dashed currentColor; border-radius: 50%; content: ''; opacity: .72; }
+
+@media (width <= 520px) {
+  .knowledge-bet-tickets { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-card .knowledge-bet .knowledge-ticket { transition: none; }
+  .knowledge-card .knowledge-bet .knowledge-ticket:hover, .knowledge-card .knowledge-bet .knowledge-ticket:active { transform: none; }
+}
 
 /* ── 测验连击 ───────────────────────────────────────── */
 .quiz-streak { display: inline-flex; grid-column: 1 / -1; justify-self: start; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 20px; color: #8a5a2a; background: #fbeccd; font-size: 10px; font-weight: 700; }
