@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowUp, BusFront, Check, FlaskConical, RotateCcw, Share2, Sparkles, X } from 'lucide-react';
+import { ArrowUp, BusFront, Check, ExternalLink, FlaskConical, RotateCcw, Share2, Sparkles, X } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import type { BusLine } from '@/lib/probability';
@@ -62,7 +62,7 @@ export function ClosingSection({ lines, collected, onReplay }: { lines: BusLine[
     <QuizBlock />
     <div className="qa-section"><div className="closing-block-title"><span><FlaskConical size={18} />继续追问</span><h3>五个值得带走的问题</h3></div><Accordion type="single" collapsible>{qas.map((item, index) => <AccordionItem value={`qa-${index}`} key={item.q}><AccordionTrigger><span>Q{index + 1}</span><strong>{item.q}</strong></AccordionTrigger><AccordionContent><p>{item.a}</p></AccordionContent></AccordionItem>)}</Accordion></div>
     <div className="final-statement"><BusFront size={38} /><p>下一班车会来。<br /><strong>现在，你知道该怎样描述等待。</strong></p><a href="#play"><ArrowUp size={18} />回到站台</a></div>
-    <footer className="site-footer"><RouteRibbon /><div className="footer-grid"><div><strong>下一站，概率</strong><p>一座公交站的六幕互动概率课。</p></div><div><span>内容参考</span><p>Feller《概率论及其应用》<br />Ross《概率模型导论》<br />经典优惠券收集与更新理论</p></div><div><span>诚实声明</span><p>历史卡为教学性概述，公式采用独立指数到达等理想假设；模拟结果每次不同，不构成现实公交预测。</p></div></div><div className="footer-bottom"><span>为每一个曾经等到怀疑人生的人而做。</span><div><Button variant="ghost" size="sm" onClick={onReplay}><RotateCcw size={15} />重看动画</Button><a href="#lab"><FlaskConical size={15} />回实验台</a></div></div></footer>
+    <footer className="site-footer"><RouteRibbon /><div className="footer-grid"><div><strong>下一站，概率</strong><p>一座公交站的六幕互动概率课。</p></div><div><span>内容参考</span><p>Feller《概率论及其应用》<br />Ross《概率模型导论》<br />经典优惠券收集与更新理论</p></div><div><span>诚实声明</span><p>历史卡为教学性概述，公式采用独立指数到达等理想假设；模拟结果每次不同，不构成现实公交预测。</p></div></div><div className="footer-bottom"><span>为每一个曾经等到怀疑人生的人而做。</span><div><Button variant="ghost" size="sm" onClick={onReplay}><RotateCcw size={15} />重看动画</Button><a href="#lab"><FlaskConical size={15} />回实验台</a></div></div><div className="footer-site-link"><span>在线访问</span><a href="https://fqs-coder.github.io/homework/" target="_blank" rel="noopener noreferrer">fqs-coder.github.io/homework <ExternalLink size={13} /></a></div></footer>
     {shareCard && (
       <div className="share-card-overlay" role="dialog" aria-modal="true" aria-labelledby="share-card-title" onClick={() => setShareCard(null)}>
         <div className="share-card-modal" onClick={(event) => event.stopPropagation()}>
